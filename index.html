@@ -132,6 +132,8 @@ tr.dim{opacity:.3}
 .nwall .nb{font-size:30px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .nwall .nt{font-size:14px;line-height:1.4}
 .nwall .nn{font-size:12px;color:var(--mute);margin-top:auto}
+.nwall button:not(.hl) .nb{color:var(--mute)}
+.nwall .hl{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}.nwall .hl .nb{color:var(--red)}.nwall .hl:hover,.nwall .hl[aria-pressed="true"]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .nwall .feat{grid-column:span 2}.nwall .feat .nb{font-size:52px}
 @media (max-width:460px){.nwall .feat{grid-column:auto}.nwall .feat .nb{font-size:40px}}
 .ncard{margin-top:14px;font-size:14px;line-height:1.55}.ncard h3{margin:0 0 8px;font-size:18px}.ncard p{margin:0 0 10px}.ncard a{color:var(--ink)}.ncard small{color:var(--mute)}
@@ -511,9 +513,9 @@ document.getElementById('vm').innerHTML=X.months.map((m,i)=>{const t=VO.reduce((
  return `<div class="col" title="${ML[i]} 출연 ${t}회">${VO.map(n=>`<div style="height:${VB[n].months[i]/t*100}%;background:${VC[n]}" title="${ML[i]} ${n} ${pct(VB[n].months[i],t)}%"></div>`).join('')}</div>`}).join('');
 document.getElementById('vml').innerHTML=ML.map(l=>`<span>${l}</span>`).join('');
 // ---- 숫자 벽
-const NU=X.nums;
+const NU=X.nums;const NHL=new Set(['9조 원','15만 원','39도']);
 document.getElementById('mSub').textContent=`올해 기사에 거듭 나온 숫자 ${NU.length}개. 숫자마다 주제를 하나로 정하고, 그 주제를 말하는 문장에 숫자가 나온 기사만 셌습니다. 카드를 누르면 실제 문장이 나옵니다.`;
-document.getElementById('nwall').innerHTML=NU.map((n,i)=>`<button type="button" data-i="${i}" class="${i?'':'feat'}" aria-pressed="${i?'false':'true'}"><span class="nb">${esc(n.big)}</span><span class="nt">${esc(n.topic)}</span><span class="nn">기사 ${fmt(n.n)}건</span></button>`).join('');
+document.getElementById('nwall').innerHTML=NU.map((n,i)=>`<button type="button" data-i="${i}" class="${i?'':'feat'}${NHL.has(n.big)?' hl':''}" aria-pressed="${i?'false':'true'}"><span class="nb">${esc(n.big)}</span><span class="nt">${esc(n.topic)}</span><span class="nn">기사 ${fmt(n.n)}건</span></button>`).join('');
 const nShow=i=>{const n=NU[i];document.getElementById('ncard').innerHTML=`<h3>${esc(n.big)} · ${esc(n.topic)} <small>기사 ${fmt(n.n)}건</small></h3>`+n.ex.map(e=>`<p>“${esc(e[3])}”<br><small>${e[1]} · <a href="https://jtv.co.kr/news/article.php?id=${e[0]}" target="_blank" rel="noopener">${esc(e[2])}</a></small></p>`).join('');document.querySelectorAll('#nwall button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i))};
 nShow(0);
 document.getElementById('nwall').addEventListener('click',e=>{const b=e.target.closest('button');if(b){nShow(+b.dataset.i);document.getElementById('ncard').scrollIntoView({block:'nearest',behavior:'smooth'})}});
